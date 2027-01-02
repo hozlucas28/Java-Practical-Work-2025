@@ -27,6 +27,15 @@ jobs:
           persist-credentials: true
           sparse-checkout-cone-mode: false
 
+      - name: Remove stale license update branch
+        if: ${{ env.ACT != 'true' }}
+        run: |
+          branch="github-action/update-license-year-to-$(date -u +%Y)"
+          refs=$(git ls-remote --heads origin "refs/heads/$branch")
+          if [ -n "$refs" ]; then
+            git push origin --delete "$branch"
+          fi
+
       - name: Create pull request to update license copyright year
         id: update-license
         uses: FantasticFiasco/action-update-license-year@d837fc83ecb71196807bdf3854208f556e66f6ed
